@@ -1,0 +1,237 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Field Observation Registry Teaching Contract",
+    "version": "0.1.2"
+  },
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "paths": {
+    "/observations/{id}": {
+      "get": {
+        "operationId": "getObservation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,31}(?![\\s\\S])"
+            },
+            "example": "obs-1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Observation retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Observation"
+                },
+                "examples": {
+                  "existing": {
+                    "value": {
+                      "id": "obs-1",
+                      "station": "north",
+                      "temperatureC": 12.5
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching observation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "missing": {
+                    "value": {
+                      "code": "not-found"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/observations": {
+      "post": {
+        "operationId": "createObservation",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObservationCreate"
+              },
+              "examples": {
+                "create": {
+                  "value": {
+                    "id": "obs-2",
+                    "station": "north",
+                    "temperatureC": 11.3
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Observation created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Observation"
+                },
+                "examples": {
+                  "created": {
+                    "value": {
+                      "id": "obs-2",
+                      "station": "north",
+                      "temperatureC": 11.3
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "required": true,
+                "description": "Path of the created observation",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^/observations/[a-z][a-z0-9-]{0,31}(?![\\s\\S])"
+                },
+                "example": "/observations/obs-2"
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalid": {
+                    "value": {
+                      "code": "invalid-request"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Identifier already exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "conflict": {
+                    "value": {
+                      "code": "identifier-conflict"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "media": {
+                    "value": {
+                      "code": "unsupported-media"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Observation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,31}(?![\\s\\S])"
+          },
+          "station": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,31}(?![\\s\\S])"
+          },
+          "temperatureC": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 70
+          }
+        },
+        "required": [
+          "id",
+          "station",
+          "temperatureC"
+        ],
+        "additionalProperties": false
+      },
+      "ObservationCreate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,31}(?![\\s\\S])"
+          },
+          "station": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,31}(?![\\s\\S])"
+          },
+          "temperatureC": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 70
+          }
+        },
+        "required": [
+          "id",
+          "station",
+          "temperatureC"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}
